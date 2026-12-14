@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Nueva categoría - GFP{% endblock %}
+
+{% block body_class %}tema-categorias pagina-nueva-categoria{% endblock %}
+
+{% block content %}
+
+<div class="container contenedor-formulario py-5">
+
+    <div class="card tarjeta-formulario shadow-sm">
+
+        <div class="card-body p-4">
+
+            <!-- ENCABEZADO -->
+            <h2 class="titulo-formulario mb-4">
+                <i class="bi bi-tag"></i>
+                Nueva categoría
+            </h2>
+
+            <!-- MENSAJES FLASH -->
+           {% include "partials/_flash.html" %}
+
+            <!-- FORMULARIO -->
+            <form method="POST">
+                {{ form.hidden_tag() }}
+
+                <!-- NOMBRE -->
+                <div class="mb-3">
+                    {{ form.nombre.label(class="form-label formulario-label") }}
+                    {{ form.nombre(class="form-control formulario-control") }}
+                    {% for error in form.nombre.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- TIPO -->
+                <div class="mb-4">
+                    {{ form.tipo.label(class="form-label formulario-label") }}
+                    {{ form.tipo(class="form-select formulario-control") }}
+                    {% for error in form.tipo.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- BOTONES -->
+                <div class="d-flex gap-2">
+                    {{ form.submit(class="btn btn-accion btn-azul") }}
+                    <a href="{{ url_for('categorias.listar') }}"
+                       class="btn btn-accion btn-gasto">
+                        <i class="bi bi-x-circle"></i>
+                        Cancelar
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

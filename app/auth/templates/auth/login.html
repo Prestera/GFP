@@ -1,0 +1,119 @@
+
+{% extends "base.html" %}
+
+{% block title %}Iniciar sesión - GFP{% endblock %}
+
+{% block body_class %}tema-auth{% endblock %}
+
+{% block content %}
+
+<div class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
+
+    <div class="row justify-content-center w-100">
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card tarjeta-formulario">
+
+                <div class="card-body p-4">
+
+                    <!-- TÍTULO -->
+                    <h1 class="h3 text-center mb-2 titulo-formulario">
+                        <i class="bi bi-person-circle me-2"></i>
+                        Iniciar sesión
+                    </h1>
+
+                    <p class="text-muted text-center mb-4">
+                        Ingresá a tu cuenta
+                    </p>
+
+                    <!-- FORMULARIO -->
+                    <form method="POST">
+
+                        {{ form.hidden_tag() }}
+
+                        <!-- MENSAJES GENERALES -->
+                        {% include "partials/_flash.html" %}
+
+                        <!-- USUARIO -->
+                        <div class="mb-3">
+
+                            {{ form.username.label(class="form-label formulario-label") }}
+
+                            {{ form.username(class="form-control formulario-control") }}
+
+                            {% for error in form.username.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- CONTRASEÑA -->
+                        <div class="mb-4">
+
+                            {{ form.password.label(class="form-label formulario-label") }}
+
+                            {{ form.password(class="form-control formulario-control") }}
+
+                            {% for error in form.password.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- BOTÓN INGRESAR -->
+                        <div class="d-grid">
+
+                            {{ form.submit(class="btn btn-azul btn-accion") }}
+
+                        </div>
+
+                        <!-- RECUPERAR CONTRASEÑA -->
+                        <div class="text-center mt-3">
+
+                            <a href="{{ url_for('auth.recuperar') }}"
+                               class="text-decoration-none titulo-principal">
+
+                                ¿Olvidaste tu contraseña?
+
+                            </a>
+
+                        </div>
+
+                        <!-- REGISTRO -->
+                        <div class="text-center mt-4">
+
+                            <span class="text-muted">
+                                ¿No tenés una cuenta?
+                            </span>
+
+                            <a href="{{ url_for('auth.registro') }}"
+                               class="text-decoration-none titulo-principal fw-semibold">
+
+                                Crear cuenta
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

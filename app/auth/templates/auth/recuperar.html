@@ -1,0 +1,164 @@
+
+{% extends "base.html" %}
+
+{% block title %}Recuperar contraseña - GFP{% endblock %}
+
+{% block body_class %}tema-auth{% endblock %}
+
+{% block content %}
+
+<div class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
+
+    <div class="row justify-content-center w-100">
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card tarjeta-formulario">
+
+                <div class="card-body p-4">
+
+                    <!-- TÍTULO -->
+                    <h1 class="h3 text-center mb-2 titulo-formulario">
+                        <i class="bi bi-key me-2"></i>
+                        Recuperar contraseña
+                    </h1>
+
+                    <p class="text-muted text-center mb-4">
+
+                        {% if codigo_enviado %}
+                            Ingresá el código que recibiste por correo electrónico.
+                        {% else %}
+                            Ingresá tu usuario para recibir un código de recuperación por email.
+                        {% endif %}
+
+                    </p>
+
+                    <!-- MENSAJES -->
+                    {% include "partials/_flash.html" %}
+                    <!-- FORMULARIO PRINCIPAL -->
+                    <form method="POST">
+
+                        {{ form.hidden_tag() }}
+
+                        <!-- USUARIO -->
+                        <div class="mb-3">
+
+                            {{ form.username.label(class="form-label formulario-label") }}
+
+                            {{ form.username(
+                                class="form-control formulario-control",
+                                readonly=codigo_enviado
+                            ) }}
+
+                            {% for error in form.username.errors %}
+
+                                <div class="text-danger small mt-1">
+                                    {{ error }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- CÓDIGO DE RECUPERACIÓN -->
+                        {% if codigo_enviado %}
+
+                            <div class="mb-4">
+
+                                {{ form.codigo_recuperacion.label(class="form-label formulario-label") }}
+
+                                {{ form.codigo_recuperacion(
+                                    class="form-control formulario-control",
+                                    placeholder="Ingresá los 6 dígitos",
+                                    maxlength="6",
+                                    inputmode="numeric",
+                                    autocomplete="one-time-code"
+                                ) }}
+
+                                <div class="form-text">
+                                    El código tiene una validez de 5 minutos.
+                                </div>
+
+                                {% for error in form.codigo_recuperacion.errors %}
+
+                                    <div class="text-danger small mt-1">
+                                        {{ error }}
+                                    </div>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+                        <!-- BOTÓN PRINCIPAL -->
+                        <div class="d-grid">
+
+                            {% if codigo_enviado %}
+
+                                <button type="submit" class="btn btn-azul btn-accion">
+                                    <i class="bi bi-shield-check me-1"></i>
+                                    Verificar código
+                                </button>
+
+                            {% else %}
+
+                                <button type="submit" class="btn btn-azul btn-accion">
+                                    <i class="bi bi-envelope me-1"></i>
+                                    Enviar código por email
+                                </button>
+
+                            {% endif %}
+
+                        </div>
+
+                    </form>
+
+                    <!-- CAMBIAR USUARIO -->
+                    {% if codigo_enviado %}
+
+                        <form method="POST"
+                              action="{{ url_for('auth.cambiar_usuario') }}"
+                              class="mt-3">
+
+                            {{ form.csrf_token }}
+
+                            <div class="d-grid">
+
+                                <button type="submit" class="btn btn-azul btn-accion">
+
+                                    <i class="bi bi-arrow-repeat me-1"></i>
+                                    Cambiar usuario
+
+                                </button>
+
+                            </div>
+
+                        </form>
+
+                    {% endif %}
+
+                    <!-- VOLVER AL LOGIN -->
+                    <div class="text-center mt-4">
+
+                        <a href="{{ url_for('auth.login') }}"
+                           class="text-decoration-none titulo-principal fw-semibold">
+
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Volver al inicio de sesión
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

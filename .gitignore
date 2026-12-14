@@ -1,0 +1,24 @@
+
+# Entorno virtual
+venv/
+.venv/
+env/
+
+# Archivos compilados y caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Base de datos local y variables de entorno / secretos
+*.db
+*.sqlite
+*.sqlite3
+.env
+instance/
+
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

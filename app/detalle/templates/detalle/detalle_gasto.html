@@ -1,0 +1,418 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle de gastos - GFP{% endblock %}
+
+{% block body_class %}tema-gastos{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- MENSAJES FLASH -->
+    {% include "partials/_flash.html" %}
+
+    <!-- ENCABEZADO -->
+    <header class="mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h1 class="titulo-principal mb-1">
+                    <i class="bi bi-receipt"></i>
+                    Detalle de gastos
+                </h1>
+                <p class="text-muted mb-0">
+                    Consultá y administrá tus gastos.
+                </p>
+            </div>
+
+            <!-- PERÍODO SELECCIONADO -->
+            <div class="text-center">
+                <span class="text-muted small">
+                    Período seleccionado
+                </span>
+                <h5 class="titulo-seccion mb-0">
+                    {{ mes|nombre_mes }} {{ año }}
+                </h5>
+            </div>
+
+            <!-- BOTONES DE NAVEGACIÓN -->
+            <div class="d-flex gap-2 flex-wrap">
+                <a href="{{ url_for('resumen.mostrar', mes=mes, año=año) }}"
+                   class="btn btn-accion btn-azul">
+                    <i class="bi bi-arrow-left"></i>
+                    Volver al resumen
+                </a>
+
+                <a href="{{ url_for('gastos.informacion_mes', mes=mes, anio=año) }}"
+                   class="btn btn-accion btn-azul">
+                    <i class="bi bi-bar-chart"></i>
+                    Información del mes
+                </a>
+
+                <button type="button"
+                        class="btn btn-accion btn-gasto"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalNuevoGasto">
+                    <i class="bi bi-plus-circle"></i>
+                    Nuevo gasto
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- TOTAL DE GASTOS -->
+    <section class="card tarjeta-detalle shadow-sm mb-4">
+        <div class="card-body">
+            <p class="text-muted mb-1">
+                TOTAL DE GASTOS
+            </p>
+            <h2 class="monto-gasto mb-0">
+                $ {{ total_gastos|argentino }}
+            </h2>
+        </div>
+    </section>
+
+    <!-- GASTOS POR CATEGORÍA -->
+    <section class="mb-4">
+        <h2 class="h4 titulo-seccion mb-3">
+            <i class="bi bi-pie-chart"></i>
+            Gastos por categoría
+        </h2>
+
+        <div class="card tarjeta-detalle shadow-sm">
+            <div class="card-body">
+                {% if gastos_por_categoria %}
+                    {% for categoria, monto in gastos_por_categoria.items() %}
+                        <div class="{% if not loop.last %}mb-4{% endif %}">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                <!-- CATEGORÍA Y COMPARACIÓN -->
+                                <div class="d-flex align-items-center flex-wrap gap-2">
+                                    <span class="fw-medium">{{ categoria }}</span>
+
+                                    {% set comparacion = comparacion_gastos.get(categoria) %}
+                                    {% if comparacion %}
+                                        {% if comparacion.estado == "aumento" %}
+                                            <span class="text-danger small fw-medium">
+                                                Aumentó {{ comparacion.variacion_porcentual|round(1) }}%
+                                                <i class="bi bi-arrow-up-right"></i>
+                                            </span>
+                                        {% elif comparacion.estado == "disminucion" %}
+                                            <span class="text-success small fw-medium">
+                                                Disminuyó {{ comparacion.variacion_porcentual|abs|round(1) }}%
+                                                <i class="bi bi-arrow-down-left"></i>
+                                            </span>
+                                        {% elif comparacion.estado == "igual" %}
+                                            <span class="text-secondary small fw-medium">
+                                                Sin variación 0%
+                                                <i class="bi bi-arrow-right"></i>
+                                            </span>
+                                        {% elif comparacion.estado == "nuevo" %}
+                                            <span class="text-primary small fw-medium">
+                                                Nueva categoría
+                                            </span>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+
+                                <!-- MONTO DEL MES -->
+                                <span class="monto-gasto">
+                                    $ {{ monto|argentino }}
+                                </span>
+                            </div>
+
+                            <div class="progress" style="height: 10px;">
+                                <div class="progress-bar bg-danger"
+                                     role="progressbar"
+                                     style="width: {{ (monto / total_gastos * 100)|round(1) }}%;"
+                                     aria-valuenow="{{ (monto / total_gastos * 100)|round(1) }}"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        No hay gastos por categoría en este período.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- LISTADO DE GASTOS -->
+    <section>
+        <h2 class="h4 titulo-seccion mb-3">
+            <i class="bi bi-list-ul"></i>
+            Movimientos registrados
+        </h2>
+
+        <div class="card tarjeta-detalle shadow-sm">
+            <div class="card-body">
+                {% if gastos %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered tabla-financiera">
+                            <thead>
+                                <tr>
+                                    <th>
+                                        <button type="button"
+                                                class="btn btn-link p-0 text-white text-decoration-none sort-btn"
+                                                data-sort="fecha">
+                                            Fecha
+                                            <i class="bi bi-arrow-down"></i>
+                                        </button>
+                                    </th>
+                                    <th>
+                                        <button type="button"
+                                                class="btn btn-link p-0 text-white text-decoration-none sort-btn"
+                                                data-sort="descripcion">
+                                            Descripción
+                                            <i class="bi bi-arrow-down-up"></i>
+                                        </button>
+                                    </th>
+                                    <th>
+                                        <button type="button"
+                                                class="btn btn-link p-0 text-white text-decoration-none sort-btn"
+                                                data-sort="categoria">
+                                            Categoría
+                                            <i class="bi bi-arrow-down-up"></i>
+                                        </button>
+                                    </th>
+                                    <th>
+                                        <button type="button"
+                                                class="btn btn-link p-0 text-white text-decoration-none sort-btn"
+                                                data-sort="monto">
+                                            Monto
+                                            <i class="bi bi-arrow-down-up"></i>
+                                        </button>
+                                    </th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for gasto in gastos %}
+                                    <tr>
+                                        <td data-sort-value="{{ gasto.fecha.strftime('%Y-%m-%d') }}">
+                                            {{ gasto.fecha.strftime('%d/%m/%Y') }}
+                                        </td>
+                                        <td data-sort-value="{{ gasto.descripcion }}">
+                                            {{ gasto.descripcion }}
+                                        </td>
+                                        <td data-sort-value="{{ gasto.categoria.nombre }}">
+                                            {{ gasto.categoria.nombre }}
+                                        </td>
+                                        <td class="monto-gasto" data-sort-value="{{ gasto.monto }}">
+                                            $ {{ gasto.monto|argentino }}
+                                        </td>
+                                        <td class="text-nowrap">
+                                            <a href="{{ url_for('gastos.editar', id_gasto=gasto.id_gasto, mes=mes, año=año) }}"
+                                               class="btn btn-editar btn-sm">
+                                                <i class="bi bi-pencil-square"></i>
+                                                Editar
+                                            </a>
+                                            <button type="button"
+                                                    class="btn btn-eliminar btn-sm"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#modalEliminarGasto{{ gasto.id_gasto }}">
+                                                <i class="bi bi-trash"></i>
+                                                Eliminar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- MODALES DE ELIMINACIÓN -->
+                    {% for gasto in gastos %}
+                        <div class="modal fade"
+                             id="modalEliminarGasto{{ gasto.id_gasto }}"
+                             tabindex="-1"
+                             aria-labelledby="tituloGasto{{ gasto.id_gasto }}"
+                             aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content modal-financiero">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="tituloGasto{{ gasto.id_gasto }}">
+                                            <i class="bi bi-trash text-danger"></i>
+                                            ¿Eliminar este gasto?
+                                        </h5>
+                                        <button type="button"
+                                                class="btn-close"
+                                                data-bs-dismiss="modal"
+                                                aria-label="Cerrar">
+                                        </button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        {% if gasto.id_repeticion %}
+                                            <div class="alert alert-warning">
+                                                <i class="bi bi-arrow-repeat"></i>
+                                                <strong>Gasto recurrente</strong>
+                                                <p class="mb-0">Se eliminará este gasto y todos los gastos futuros de esta repetición. Los gastos anteriores permanecerán sin cambios.</p>
+                                            </div>
+                                        {% else %}
+                                            <p class="text-muted">
+                                                Esta acción no se puede deshacer. Se eliminará únicamente este gasto.
+                                            </p>
+                                        {% endif %}
+
+                                        <div class="detalle-eliminacion">
+                                            <p><strong>Descripción:</strong> {{ gasto.descripcion }}</p>
+                                            <p><strong>Categoría:</strong> {{ gasto.categoria.nombre }}</p>
+                                            <p><strong>Fecha:</strong> {{ gasto.fecha.strftime('%d/%m/%Y') }}</p>
+                                            <p class="mb-0">
+                                                <strong>Monto:</strong>
+                                                <span class="monto-gasto">$ {{ gasto.monto|argentino }}</span>
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button"
+                                                class="btn btn-accion btn-azul"
+                                                data-bs-dismiss="modal">
+                                            Cancelar
+                                        </button>
+                                        <form method="POST"
+                                              action="{{ url_for('gastos.eliminar', id_gasto=gasto.id_gasto, mes=mes, año=año) }}">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="btn btn-accion btn-gasto">
+                                                <i class="bi bi-trash"></i>
+                                                Eliminar gasto
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        No hay gastos registrados en este período.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL NUEVO GASTO -->
+    <div class="modal fade"
+         id="modalNuevoGasto"
+         tabindex="-1"
+         aria-labelledby="tituloNuevoGasto"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-financiero">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloNuevoGasto">
+                        <i class="bi bi-plus-circle text-danger"></i>
+                        Registrar nuevo gasto
+                    </h5>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar">
+                    </button>
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('gastos.nuevo', origen='detalle', mes=mes, año=año) }}">
+                    {{ form.hidden_tag() }}
+
+                    <div class="modal-body">
+                        <!-- MONTO -->
+                        <div class="mb-3">
+                            {{ form.monto.label(class="form-label") }}
+                            {{ form.monto(class="form-control", placeholder="Ingrese el monto") }}
+                            {% for error in form.monto.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- FECHA -->
+                        <div class="mb-3">
+                            {{ form.fecha.label(class="form-label") }}
+                            {{ form.fecha(class="form-control", max=date.today().isoformat()) }}
+                            {% for error in form.fecha.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- DESCRIPCIÓN -->
+                        <div class="mb-3">
+                            {{ form.descripcion.label(class="form-label") }}
+                            {{ form.descripcion(class="form-control", placeholder="Descripción del gasto") }}
+                            {% for error in form.descripcion.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- CATEGORÍA -->
+                        <div class="mb-3">
+                            {{ form.categoria_id.label(class="form-label") }}
+                            {{ form.categoria_id(class="form-select") }}
+                            {% for error in form.categoria_id.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- REPETIR REGISTRO -->
+                        <div class="form-check mb-3">
+                            {{ form.repetir(class="form-check-input", id="repetirGasto") }}
+                            {{ form.repetir.label(class="form-check-label", for="repetirGasto") }}
+                        </div>
+
+                        <!-- CANTIDAD DE MESES -->
+                        <div class="mb-3" id="contenedorMesesGasto">
+                            {{ form.cantidad_meses.label(class="form-label") }}
+                            {{ form.cantidad_meses(class="form-control") }}
+                            {% for error in form.cantidad_meses.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-accion btn-azul"
+                                data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+                        {{ form.submit(class="btn btn-accion btn-gasto") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Ordenar tabla-->
+<script src="{{ url_for('static', filename='js/ordenar_tabla.js') }}"></script>
+
+<!-- FUNCIONALIDAD DEL MODAL NUEVO GASTO -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById("modalNuevoGasto");
+
+    {% if abrir_modal %}
+        const instanciaModal = new bootstrap.Modal(modal);
+        instanciaModal.show();
+    {% endif %}
+
+    const repetir = document.getElementById("repetirGasto");
+    const contenedorMeses = document.getElementById("contenedorMesesGasto");
+
+    function actualizarMeses() {
+        contenedorMeses.style.display = repetir.checked ? "block" : "none";
+    }
+
+    repetir.addEventListener("change", actualizarMeses);
+    actualizarMeses();
+});
+</script>
+{% endblock %}

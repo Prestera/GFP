@@ -1,0 +1,577 @@
+
+/* =================================
+   1. VARIABLES DE LA APLICACIÓN
+================================= */
+
+:root {
+    --color-fondo: #F5F0E6;
+    --color-tarjeta: #FFFEFA;
+
+    --color-principal: #243B64;
+    --color-ingresos: #198754;
+    --color-gastos: #DC3545;
+
+    --color-borde: #D6D0C5;
+}
+
+/* =================================
+   2. ESTILOS GENERALES
+================================= */
+
+html,
+body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+}
+
+body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: var(--color-fondo);
+}
+
+.contenido-principal {
+    display: flow-root;
+    min-height: 100vh;
+}
+
+/* =================================
+   3. TARJETAS
+================================= */
+
+.card {
+    background-color: var(--color-tarjeta);
+}
+
+/* =================================
+   4. BOTONES PRINCIPALES
+================================= */
+
+.btn-accion {
+    transition: all 0.2s ease;
+}
+
+/* Botón de gastos */
+
+.btn-gasto {
+    background-color: var(--color-gastos);
+    color: white;
+    border: 1px solid var(--color-gastos);
+}
+
+.btn-gasto:hover {
+    background-color: #BB2D3B;
+    color: white;
+    border-color: #BB2D3B;
+}
+
+/* Botón de ingresos */
+
+.btn-ingreso {
+    background-color: var(--color-ingresos);
+    color: white;
+    border: 1px solid var(--color-ingresos);
+}
+
+.btn-ingreso:hover {
+    background-color: #157347;
+    color: white;
+    border-color: #157347;
+}
+
+/* Botones azules */
+
+.btn-azul {
+    background-color: var(--color-principal);
+    color: white;
+    border: 1px solid var(--color-principal);
+}
+
+.btn-azul:hover {
+    background-color: #1B2D4C;
+    color: white;
+    border-color: #1B2D4C;
+}
+
+/* Botones para consultar períodos */
+
+.btn-periodo {
+    background-color: transparent;
+    color: var(--color-principal);
+    border: 1px solid var(--color-principal);
+    transition: all 0.2s ease;
+}
+
+.btn-periodo:hover,
+.btn-periodo.activo {
+    background-color: var(--color-principal);
+    color: white;
+    border-color: var(--color-principal);
+}
+
+.titulo-principal {
+    color: var(--color-principal);
+}
+
+/* =================================
+   5. TARJETAS FINANCIERAS
+================================= */
+
+.tarjeta-financiera {
+    background-color: var(--color-tarjeta);
+}
+
+.tarjeta-balance {
+    border-left-color: var(--color-principal) !important;
+}
+
+/* =================================
+   6. FORMULARIOS
+================================= */
+
+.campo-financiero {
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    color: var(--color-principal);
+}
+
+.campo-financiero:focus {
+    background-color: var(--color-tarjeta);
+    border-color: var(--color-principal);
+    box-shadow: 0 0 0 0.2rem rgba(36, 59, 100, 0.15);
+}
+
+/* =================================
+   7. TÍTULOS DE TARJETAS
+================================= */
+
+.titulo-tarjeta {
+    color: var(--color-principal);
+}
+
+/* =================================
+   8. PANTALLA DE CATEGORÍAS
+================================= */
+
+/* Contenedor principal */
+
+.contenedor-categorias {
+    max-width: 1100px;
+}
+
+/* Tarjetas de gastos e ingresos */
+
+.tarjeta-categorias {
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+}
+
+/* Encabezados de las tarjetas */
+
+.encabezado-gastos {
+    background-color: var(--color-tarjeta);
+    color: var(--color-gastos);
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.encabezado-ingresos {
+    background-color: var(--color-tarjeta);
+    color: var(--color-ingresos);
+    border-bottom: 1px solid var(--color-borde);
+}
+
+/* Distribución de categorías */
+
+.lista-categorias {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* Elemento individual */
+
+.categoria-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-borde);
+    border-radius: 8px;
+    background-color: var(--color-tarjeta);
+}
+
+.categoria-nombre {
+    overflow-wrap: anywhere;
+    color: var(--color-principal);
+}
+
+/* Estado de las categorías */
+
+.categoria-estado {
+    font-size: 0.75rem;
+}
+
+/* Botones de acción */
+
+.btn-desactivar {
+    background-color: #FCE8E8;
+    color: var(--color-gastos);
+    border: 1px solid #F1C5C5;
+}
+
+.btn-desactivar:hover {
+    background-color: var(--color-gastos);
+    color: white;
+}
+
+.btn-reactivar {
+    background-color: #E5F3EA;
+    color: var(--color-ingresos);
+    border: 1px solid #B8DCC5;
+}
+
+.btn-reactivar:hover {
+    background-color: var(--color-ingresos);
+    color: white;
+}
+
+/* Botón para mostrar categorías inactivas */
+
+.btn-inactivas {
+    color: var(--color-principal);
+    border: 1px solid var(--color-principal);
+    background-color: transparent;
+}
+
+.btn-inactivas:hover {
+    background-color: var(--color-principal);
+    color: white;
+}
+
+/* =================================
+   9. FORMULARIO DE CATEGORÍAS
+================================= */
+
+.contenedor-formulario {
+    max-width: 500px;
+}
+
+.tarjeta-formulario {
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: 12px;
+}
+
+.titulo-formulario {
+    color: var(--color-principal);
+}
+
+.formulario-label {
+    color: var(--color-principal);
+    font-weight: 500;
+}
+
+.formulario-control {
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    color: var(--color-principal);
+}
+
+.formulario-control:focus {
+    background-color: var(--color-tarjeta);
+    border-color: var(--color-principal);
+    box-shadow: 0 0 0 0.2rem rgba(36, 59, 100, 0.15);
+}
+
+/* =================================
+   10. DETALLE FINANCIERO
+================================= */
+
+/* Encabezados de secciones */
+
+.titulo-seccion {
+    color: var(--color-principal);
+}
+
+/* Tarjetas contenedoras */
+
+.tarjeta-detalle {
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: 10px;
+}
+
+/* Tablas */
+
+.tabla-financiera {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.tabla-financiera thead th {
+    background-color: var(--color-principal);
+    color: white;
+    font-weight: 500;
+    white-space: nowrap;
+    padding: 12px;
+}
+
+.tabla-financiera tbody td {
+    padding: 11px 12px;
+}
+
+.tabla-financiera tbody tr {
+    background-color: var(--color-tarjeta);
+}
+
+.monto-ingreso {
+    color: var(--color-ingresos);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.monto-gasto {
+    color: var(--color-gastos);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Botones de las tablas */
+
+.btn-editar {
+    background-color: #E8EEF8;
+    color: var(--color-principal);
+    border: 1px solid #C7D3E5;
+}
+
+.btn-editar:hover {
+    background-color: var(--color-principal);
+    color: white;
+}
+
+.btn-eliminar {
+    background-color: #FCE8E8;
+    color: var(--color-gastos);
+    border: 1px solid #F1C5C5;
+}
+
+.btn-eliminar:hover {
+    background-color: var(--color-gastos);
+    color: white;
+}
+
+/* Modales de eliminación */
+
+.modal-financiero {
+    background-color: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: 12px;
+}
+
+.modal-financiero .modal-header {
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.modal-financiero .modal-footer {
+    border-top: 1px solid var(--color-borde);
+}
+
+.modal-financiero .modal-title {
+    color: var(--color-principal);
+}
+
+.detalle-eliminacion {
+    background-color: var(--color-fondo);
+    border-radius: 8px;
+    padding: 15px;
+}
+
+/* Encabezados ordenables */
+
+.tabla-ordenable thead th.sortable {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.tabla-ordenable thead th.sortable:hover {
+    background-color: #1B2D4C !important;
+    color: white !important;
+}
+
+/* =================================
+   11. BASE COMÚN PARA TODOS LOS TEMAS
+================================= */
+
+body[class*="tema-"] {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* Patrón diagonal del logo compartido */
+body[class*="tema-"]::before {
+    content: "";
+    position: fixed;
+    inset: -50%;
+    z-index: -1;
+    pointer-events: none;
+
+    background-image: url("/static/img/logo_gfp.png");
+    background-repeat: repeat;
+    background-size: 250px auto;
+    background-position: center;
+
+    opacity: var(--logo-opacidad, 0.07);
+    filter: var(--logo-filtro, grayscale(1));
+    transform: rotate(-25deg);
+}
+
+/* =================================
+   12. TEMAS POR SECCIÓN
+================================= */
+
+/* Autenticación - Azul oscuro */
+body.tema-auth {
+    --logo-opacidad: 0.13;
+    --logo-filtro: brightness(0) invert(1);
+    background: linear-gradient(135deg, #071b36, #0d3765, #08264a) !important;
+}
+
+body.tema-auth .tarjeta-formulario {
+    position: relative;
+    background-color: #ffffff;
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.30);
+}
+
+/* Dashboard / General - Crema cálido */
+body.tema-general,
+body.tema-dashboard {
+    --logo-opacidad: 0.07;
+    --logo-filtro: grayscale(1);
+    background: linear-gradient(135deg, #f5e7bf, #EEE7D8, #F5F0E6) !important;
+}
+
+/* Ingresos - Verde suave */
+body.tema-ingresos {
+    --logo-opacidad: 0.07;
+    --logo-filtro: grayscale(1) sepia(1) hue-rotate(90deg) saturate(1.8);
+    background: linear-gradient(135deg, #153e25, #85b898, #EAF6EE) !important;
+}
+
+/* Gastos - Rojo suave */
+body.tema-gastos {
+    --logo-opacidad: 0.07;
+    --logo-filtro: grayscale(1) sepia(1) hue-rotate(310deg) saturate(2);
+    background: linear-gradient(135deg, #976367, #F8E0E3, #f1d5d8) !important;
+}
+
+/* Resumen y Detalle general - Azul suave */
+body.tema-resumen {
+    --logo-opacidad: 0.07;
+    --logo-filtro: grayscale(1) sepia(1) hue-rotate(185deg) saturate(2);
+    background: linear-gradient(135deg, #8395b1, #DCE6F4, #E8EFF8) !important;
+}
+
+/* Categorías - Lavanda suave */
+body.tema-categorias {
+    --logo-opacidad: 0.07;
+    --logo-filtro: grayscale(1) sepia(1) hue-rotate(230deg) saturate(1.8);
+    background: linear-gradient(135deg, #dbcbf4, #E6DDF5, #EFEAF8) !important;
+}
+
+/* =================================
+   13. DASHBOARD - IDENTIDAD VISUAL
+================================= */
+
+/* Logo y saludo */
+
+.identidad-dashboard {
+    min-width: 0;
+}
+
+.logo-gfp {
+    display: block;
+    width: 175px;
+    max-width: 22vw;
+    height: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.saludo-dashboard {
+    min-width: 0;
+}
+
+.saludo-dashboard h1 {
+    font-size: clamp(1.35rem, 2vw, 2rem);
+}
+
+/* Botones de acciones */
+
+.acciones-dashboard {
+    justify-content: flex-end;
+}
+
+/* Modal de bienvenida */
+
+.modal-content {
+    background-color: var(--color-tarjeta);
+    border-radius: 12px;
+    border: 1px solid var(--color-borde);
+}
+
+/* =================================
+   14. ADAPTACIÓN RESPONSIVE
+================================= */
+
+@media (max-width: 768px) {
+
+    .encabezado-dashboard {
+        align-items: flex-start !important;
+    }
+
+    .logo-gfp {
+        width: 125px;
+        max-width: 35vw;
+    }
+
+    .acciones-dashboard {
+        justify-content: flex-start;
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .lista-categorias {
+        grid-template-columns: 1fr;
+    }
+
+    .tabla-financiera {
+        font-size: 0.85rem;
+    }
+
+    .tabla-financiera thead th,
+    .tabla-financiera tbody td {
+        padding: 8px;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .identidad-dashboard {
+        gap: 0.6rem !important;
+    }
+
+    .logo-gfp {
+        width: 105px;
+    }
+}

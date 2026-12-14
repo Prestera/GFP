@@ -1,0 +1,548 @@
+{% extends "base.html" %}
+
+{% block title %}Resumen financiero - GFP{% endblock %}
+
+{% block body_class %}tema-resumen pagina-resumen{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ESTILOS PROPIOS DE LOS GRÁFICOS */
+
+    .grafico-card {
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .grafico-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
+    }
+
+    .grafico-card canvas {
+        cursor: zoom-in;
+    }
+
+    .grafico-card .card-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="container resumen-contenedor py-4">
+
+    <!-- ENCABEZADO PRINCIPAL -->
+    <header class="resumen-encabezado d-flex justify-content-between align-items-center gap-3 mb-4 flex-wrap">
+
+        <!-- TÍTULO -->
+        <h1 class="h3 mb-0 text-nowrap titulo-principal">
+            Resumen financiero
+        </h1>
+
+        <!-- FORMULARIO DEL PERÍODO -->
+        <form method="GET" class="d-flex align-items-end gap-2">
+            <div>
+                <select name="mes" id="mes" class="form-select form-select-sm campo-financiero">
+                    <option value="1" {% if mes == 1 %}selected{% endif %}>Enero</option>
+                    <option value="2" {% if mes == 2 %}selected{% endif %}>Febrero</option>
+                    <option value="3" {% if mes == 3 %}selected{% endif %}>Marzo</option>
+                    <option value="4" {% if mes == 4 %}selected{% endif %}>Abril</option>
+                    <option value="5" {% if mes == 5 %}selected{% endif %}>Mayo</option>
+                    <option value="6" {% if mes == 6 %}selected{% endif %}>Junio</option>
+                    <option value="7" {% if mes == 7 %}selected{% endif %}>Julio</option>
+                    <option value="8" {% if mes == 8 %}selected{% endif %}>Agosto</option>
+                    <option value="9" {% if mes == 9 %}selected{% endif %}>Septiembre</option>
+                    <option value="10" {% if mes == 10 %}selected{% endif %}>Octubre</option>
+                    <option value="11" {% if mes == 11 %}selected{% endif %}>Noviembre</option>
+                    <option value="12" {% if mes == 12 %}selected{% endif %}>Diciembre</option>
+                </select>
+            </div>
+
+            <div>
+                <input type="number"
+                       name="año"
+                       id="año"
+                       class="form-control form-control-sm campo-financiero"
+                       value="{{ año }}"
+                       style="width: 85px;">
+            </div>
+
+            <button type="submit" class="btn btn-sm btn-azul btn-accion">
+                Consultar
+            </button>
+        </form>
+
+        <!-- BOTONES DE DETALLE -->
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('detalle.ingresos', mes=mes, año=año) }}"
+               class="btn btn-sm btn-ingreso btn-accion text-nowrap">
+                <i class="bi bi-arrow-down-circle"></i>
+                Ingresos
+            </a>
+
+            <a href="{{ url_for('detalle.gastos', mes=mes, año=año) }}"
+               class="btn btn-sm btn-gasto btn-accion text-nowrap">
+                <i class="bi bi-arrow-up-circle"></i>
+                Gastos
+            </a>
+
+            <!-- EXPORTAR -->
+            <div class="dropdown">
+                <button class="btn btn-sm btn-azul btn-accion text-nowrap dropdown-toggle"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                    <i class="bi bi-download"></i>
+                    Exportar
+                </button>
+
+                <ul class="dropdown-menu">
+                    <li>
+                        <a class="dropdown-item"
+                           href="{{ url_for('exportaciones.exportar_pdf', mes=mes, año=año) }}">
+                            <i class="bi bi-file-earmark-pdf text-danger me-2"></i>
+                            Descargar PDF
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item"
+                           href="{{ url_for('exportaciones.exportar_excel', mes=mes, año=año) }}">
+                            <i class="bi bi-file-earmark-excel text-success me-2"></i>
+                            Descargar Excel
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- NAVEGACIÓN -->
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('dashboard.inicio') }}"
+               class="btn btn-sm btn-azul btn-accion text-nowrap">
+                <i class="bi bi-house"></i>
+                Dashboard
+            </a>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-gasto btn-accion text-nowrap">
+                    <i class="bi bi-box-arrow-right"></i>
+                    Cerrar sesión
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- TARJETAS DEL RESUMEN FINANCIERO -->
+    <div class="row g-3 mb-3 resumen-indicadores">
+
+        <!-- INGRESOS -->
+        <div class="col-md-4">
+            <div class="card tarjeta-financiera shadow-sm border-0 border-start border-success border-4 h-100">
+                <div class="card-body py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Ingresos del mes</p>
+                            <h3 class="text-success mb-0">
+                                ${{ ingresos_del_mes.values()|sum|argentino }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-arrow-down-circle-fill text-success fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- GASTOS -->
+        <div class="col-md-4">
+            <div class="card tarjeta-financiera shadow-sm border-0 border-start border-danger border-4 h-100">
+                <div class="card-body py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Gastos del mes</p>
+                            <h3 class="text-danger mb-0">
+                                ${{ gastos_del_mes.values()|sum|argentino }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-arrow-up-circle-fill text-danger fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BALANCE -->
+        <div class="col-md-4">
+            <div class="card tarjeta-financiera tarjeta-balance shadow-sm border-0 border-start border-primary border-4 h-100">
+                <div class="card-body py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Balance del mes</p>
+                            <h3 class="mb-0 titulo-principal">
+                                ${{ balance_del_mes|argentino }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-cash-stack text-primary fs-2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CONDICIONES PARA LOS GRÁFICOS -->
+    {% set hay_ingresos = (ingresos_del_mes.values()|sum) > 0 %}
+    {% set hay_gastos = (gastos_del_mes.values()|sum) > 0 %}
+    {% set hay_comparacion = hay_ingresos or hay_gastos %}
+
+    {% set hay_evolucion = namespace(valor=false) %}
+    {% for dato in evolucion %}
+        {% if dato.ingresos|float > 0 or dato.gastos|float > 0 %}
+            {% set hay_evolucion.valor = true %}
+        {% endif %}
+    {% endfor %}
+
+    <!-- VISUALIZACIÓN DE DATOS -->
+    <div class="row g-3 mb-3 resumen-graficos">
+
+        <!-- GRÁFICO DE INGRESOS POR CATEGORÍA -->
+        <div class="col-md-6">
+            <div class="card tarjeta-detalle shadow-sm h-100 {% if hay_ingresos %}grafico-card{% endif %}"
+                 {% if hay_ingresos %}
+                 onclick="ampliarGrafico('graficoIngresosCategoria', 'Ingresos por categoría')"
+                 {% endif %}>
+                <div class="card-body p-2">
+                    <h5 class="card-title text-center mb-2 titulo-tarjeta">
+                        Ingresos por categoría
+                    </h5>
+
+                    {% if hay_ingresos %}
+                        <div style="height: 150px;">
+                            <canvas id="graficoIngresosCategoria"></canvas>
+                        </div>
+                        <p class="text-muted text-center small mb-0 mt-2">
+                            Clic para ampliar
+                        </p>
+                    {% else %}
+                        <div class="d-flex justify-content-center align-items-center text-muted py-3">
+                            <p class="mb-0">
+                                <i class="bi bi-info-circle me-1"></i>
+                                No hay datos para mostrar
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- GRÁFICO DE GASTOS POR CATEGORÍA -->
+        <div class="col-md-6">
+            <div class="card tarjeta-detalle shadow-sm h-100 {% if hay_gastos %}grafico-card{% endif %}"
+                 {% if hay_gastos %}
+                 onclick="ampliarGrafico('graficoGastosCategoria', 'Gastos por categoría')"
+                 {% endif %}>
+                <div class="card-body p-2">
+                    <h5 class="card-title text-center mb-2 titulo-tarjeta">
+                        Gastos por categoría
+                    </h5>
+
+                    {% if hay_gastos %}
+                        <div style="height: 150px;">
+                            <canvas id="graficoGastosCategoria"></canvas>
+                        </div>
+                        <p class="text-muted text-center small mb-0 mt-2">
+                            Clic para ampliar
+                        </p>
+                    {% else %}
+                        <div class="d-flex justify-content-center align-items-center text-muted py-3">
+                            <p class="mb-0">
+                                <i class="bi bi-info-circle me-1"></i>
+                                No hay datos para mostrar
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- GRÁFICO COMPARATIVO -->
+        <div class="col-md-6">
+            <div class="card tarjeta-detalle shadow-sm h-100 {% if hay_comparacion %}grafico-card{% endif %}"
+                 {% if hay_comparacion %}
+                 onclick="ampliarGrafico('graficoComparacion', 'Ingresos vs. gastos')"
+                 {% endif %}>
+                <div class="card-body p-2">
+                    <h5 class="card-title text-center mb-2 titulo-tarjeta">
+                        Ingresos vs. gastos
+                    </h5>
+
+                    {% if hay_comparacion %}
+                        <div style="height: 160px;">
+                            <canvas id="graficoComparacion"></canvas>
+                        </div>
+                        <p class="text-muted text-center small mb-0 mt-2">
+                            Clic para ampliar
+                        </p>
+                    {% else %}
+                        <div class="d-flex justify-content-center align-items-center text-muted py-3">
+                            <p class="mb-0">
+                                <i class="bi bi-info-circle me-1"></i>
+                                No hay datos para mostrar
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- GRÁFICO DE EVOLUCIÓN ANUAL -->
+        <div class="col-md-6">
+            <div class="card tarjeta-detalle shadow-sm h-100 {% if hay_evolucion.valor %}grafico-card{% endif %}"
+                 {% if hay_evolucion.valor %}
+                 onclick="ampliarGrafico('graficoEvolucion', 'Evolución financiera anual')"
+                 {% endif %}>
+                <div class="card-body p-2">
+                    <h5 class="card-title text-center mb-2 titulo-tarjeta">
+                        Evolución financiera anual - {{ año }}
+                    </h5>
+
+                    {% if hay_evolucion.valor %}
+                        <div style="height: 160px;">
+                            <canvas id="graficoEvolucion"></canvas>
+                        </div>
+                        <p class="text-muted text-center small mb-0 mt-2">
+                            Clic para ampliar
+                        </p>
+                    {% else %}
+                        <div class="d-flex justify-content-center align-items-center text-muted py-3">
+                            <p class="mb-0">
+                                <i class="bi bi-info-circle me-1"></i>
+                                No hay datos para mostrar
+                            </p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL PARA AMPLIAR GRÁFICOS -->
+    <div class="modal fade" id="modalGrafico" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content modal-financiero">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tituloModalGrafico">
+                        Gráfico
+                    </h5>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar">
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div style="height: 65vh;">
+                        <canvas id="graficoAmpliado"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // DATOS RECIBIDOS DESDE FLASK
+    const datosGastos = {{ gastos_del_mes | tojson }};
+    const datosIngresos = {{ ingresos_del_mes | tojson }};
+    const evolucion = {{ evolucion | tojson }};
+
+    // FUNCIÓN PARA CREAR GRÁFICOS
+    function crearGraficoTorta(id, datos, color) {
+        const contexto = document.getElementById(id);
+        const categorias = Object.keys(datos);
+        const valores = Object.values(datos);
+
+        new Chart(contexto, {
+            type: "pie",
+            data: {
+                labels: categorias,
+                datasets: [{
+                    data: valores,
+                    backgroundColor: color
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+
+    // GRÁFICO DE INGRESOS POR CATEGORÍA
+    if (Object.values(datosIngresos).reduce((total, valor) => total + Number(valor), 0) > 0) {
+        crearGraficoTorta(
+            "graficoIngresosCategoria",
+            datosIngresos,
+            ["#198754", "#75B798", "#A3CFBB", "#D1E7DD", "#146C43"]
+        );
+    }
+
+    // GRÁFICO DE GASTOS POR CATEGORÍA
+    if (Object.values(datosGastos).reduce((total, valor) => total + Number(valor), 0) > 0) {
+        crearGraficoTorta(
+            "graficoGastosCategoria",
+            datosGastos,
+            ["#d31e30", "#a98f1b", "#b945a6", "#293dad", "#06f3f7", "#0e0c33", "#5a213d", "#2c2964", "#6763ac"]
+        );
+    }
+
+    // TOTALES DEL PERÍODO
+    const totalIngresos = Object.values(datosIngresos)
+        .reduce((total, valor) => total + Number(valor), 0);
+
+    const totalGastos = Object.values(datosGastos)
+        .reduce((total, valor) => total + Number(valor), 0);
+
+    // GRÁFICO DE BARRAS: INGRESOS VS. GASTOS
+    if (totalIngresos > 0 || totalGastos > 0) {
+        new Chart(
+            document.getElementById("graficoComparacion"),
+            {
+                type: "bar",
+                data: {
+                    labels: ["Ingresos", "Gastos"],
+                    datasets: [{
+                        label: "Monto",
+                        data: [totalIngresos, totalGastos],
+                        backgroundColor: ["#198754", "#DC3545"],
+                        borderColor: ["#146C43", "#B02A37"],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        );
+    }
+
+    // GRÁFICO DE EVOLUCIÓN ANUAL
+    const mesesEvolucion = evolucion.map(dato => dato.mes);
+    const ingresosEvolucion = evolucion.map(dato => Number(dato.ingresos));
+    const gastosEvolucion = evolucion.map(dato => Number(dato.gastos));
+
+    const hayDatosEvolucion =
+        ingresosEvolucion.some(valor => valor > 0) ||
+        gastosEvolucion.some(valor => valor > 0);
+
+    if (hayDatosEvolucion) {
+        new Chart(
+            document.getElementById("graficoEvolucion"),
+            {
+                type: "line",
+                data: {
+                    labels: mesesEvolucion,
+                    datasets: [
+                        {
+                            label: "Ingresos",
+                            data: ingresosEvolucion,
+                            borderColor: "#198754",
+                            backgroundColor: "rgba(25, 135, 84, 0.1)",
+                            tension: 0.3
+                        },
+                        {
+                            label: "Gastos",
+                            data: gastosEvolucion,
+                            borderColor: "#DC3545",
+                            backgroundColor: "rgba(220, 53, 69, 0.1)",
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+            }
+        );
+    }
+
+    // AMPLIAR GRÁFICOS
+    let graficoAmpliado = null;
+    let idGraficoSeleccionado = null;
+
+    const modalElemento = document.getElementById("modalGrafico");
+    const modal = new bootstrap.Modal(modalElemento);
+
+    function ampliarGrafico(id, titulo) {
+        idGraficoSeleccionado = id;
+        document.getElementById("tituloModalGrafico").textContent = titulo;
+        modal.show();
+    }
+
+    modalElemento.addEventListener("shown.bs.modal", function () {
+        const graficoOriginal = Chart.getChart(idGraficoSeleccionado);
+        if (!graficoOriginal) return;
+
+        if (graficoAmpliado) {
+            graficoAmpliado.destroy();
+        }
+
+        const datos = JSON.parse(JSON.stringify(graficoOriginal.data));
+        const opciones = JSON.parse(JSON.stringify(graficoOriginal.options));
+
+        opciones.responsive = true;
+        opciones.maintainAspectRatio = false;
+
+        graficoAmpliado = new Chart(
+            document.getElementById("graficoAmpliado"),
+            {
+                type: graficoOriginal.config.type,
+                data: datos,
+                options: opciones
+            }
+        );
+    });
+
+    modalElemento.addEventListener("hidden.bs.modal", function () {
+        if (graficoAmpliado) {
+            graficoAmpliado.destroy();
+            graficoAmpliado = null;
+        }
+    });
+</script>
+{% endblock %}

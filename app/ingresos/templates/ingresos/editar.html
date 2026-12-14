@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Editar ingreso - GFP{% endblock %}
+
+{% block body_class %}tema-ingresos{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5 contenedor-formulario">
+    <div class="card tarjeta-formulario shadow-sm">
+        <div class="card-body p-4">
+
+            <h1 class="titulo-formulario text-center mb-2">
+                <i class="bi bi-pencil-square"></i>
+                Editar ingreso
+            </h1>
+
+            <p class="text-muted text-center mb-4">
+                Modificá los datos del ingreso
+            </p>
+
+            <form method="POST" id="formEditar">
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.monto.label(class="form-label formulario-label") }}
+                    {{ form.monto(class="form-control formulario-control") }}
+                    {% for error in form.monto.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.fecha.label(class="form-label formulario-label") }}
+                    {{ form.fecha(
+                        class="form-control formulario-control",
+                        max=date.today().isoformat()
+                    ) }}
+                    {% for error in form.fecha.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.descripcion.label(class="form-label formulario-label") }}
+                    {{ form.descripcion(class="form-control formulario-control") }}
+                    {% for error in form.descripcion.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    {{ form.categoria_id.label(class="form-label formulario-label") }}
+                    {{ form.categoria_id(class="form-select formulario-control") }}
+                    {% for error in form.categoria_id.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="d-grid gap-2">
+                    {{ form.submit(
+                        value="Actualizar",
+                        class="btn btn-accion btn-ingreso"
+                    ) }}
+                    <a href="{{ url_for('detalle.ingresos', mes=mes, año=año) }}"
+                       class="btn btn-accion btn-azul">
+                        <i class="bi bi-arrow-left"></i>
+                        Volver al detalle
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE CONFIRMACIÓN -->
+<div class="modal fade"
+     id="modalConfirmar"
+     tabindex="-1"
+     aria-labelledby="tituloModal"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content tarjeta-formulario">
+
+            <div class="modal-header">
+                <h5 class="modal-title titulo-formulario" id="tituloModal">
+                    <i class="bi bi-exclamation-circle"></i>
+                    ¿Confirmar cambios del ingreso?
+                </h5>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                {% if es_recurrente %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-arrow-repeat"></i>
+                        <strong>Ingreso recurrente</strong>
+                        <p class="mb-0 mt-2">
+                            Se modificará este ingreso y todos los siguientes
+                            programados de la repetición.
+                            Los registros anteriores no sufrirán cambios.
+                        </p>
+                    </div>
+                {% else %}
+                    <p class="text-muted">
+                        Revisá los datos antes de guardar los cambios.
+                    </p>
+                {% endif %}
+
+                <div class="detalle-eliminacion">
+                    <p>
+                        <strong>Descripción:</strong>
+                        <span id="resumenDescripcion"></span>
+                    </p>
+                    <p>
+                        <strong>Categoría:</strong>
+                        <span id="resumenCategoria"></span>
+                    </p>
+                    <p>
+                        <strong>Fecha:</strong>
+                        <span id="resumenFecha"></span>
+                    </p>
+                    <p class="mb-0">
+                        <strong>Monto:</strong>
+                        <span id="resumenMonto" class="text-success fw-bold"></span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-accion btn-azul"
+                        data-bs-dismiss="modal">
+                    Seguir editando
+                </button>
+                <button type="button"
+                        class="btn btn-accion btn-ingreso"
+                        id="confirmarActualizacion">
+                    Confirmar actualización
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const formulario = document.getElementById("formEditar");
+    const modalConfirmacion = new bootstrap.Modal(
+        document.getElementById("modalConfirmar")
+    );
+
+    formulario.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        if (!formulario.checkValidity()) {
+            formulario.reportValidity();
+            return;
+        }
+
+        const fecha = document.getElementById("fecha").value;
+
+        document.getElementById("resumenDescripcion").textContent =
+            document.getElementById("descripcion").value || "Sin descripción";
+
+        document.getElementById("resumenCategoria").textContent =
+            document.getElementById("categoria_id").selectedOptions[0]?.text || "Sin categoría";
+
+        document.getElementById("resumenFecha").textContent =
+            fecha ? fecha.split("-").reverse().join("/") : "Sin fecha";
+
+        document.getElementById("resumenMonto").textContent =
+            "$" + document.getElementById("monto").value;
+
+        modalConfirmacion.show();
+    });
+
+    document.getElementById("confirmarActualizacion").addEventListener("click", function () {
+        HTMLFormElement.prototype.submit.call(formulario);
+    });
+</script>
+{% endblock %}

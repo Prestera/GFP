@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Nuevo ingreso - GFP{% endblock %}
+
+{% block body_class %}tema-ingresos{% endblock %}
+
+{% block content %}
+
+<div class="container mt-5 mb-5 contenedor-formulario">
+    <div class="card tarjeta-formulario shadow-sm">
+        <div class="card-body p-4">
+
+            <!-- ENCABEZADO -->
+            <h1 class="titulo-formulario text-center mb-2">
+                <i class="bi bi-cash-coin"></i>
+                Nuevo ingreso
+            </h1>
+            <p class="text-muted text-center mb-4">
+                Registrá un nuevo ingreso
+            </p>
+            <!-- mensaje flask-->
+            {% include "partials/_flash.html" %}
+
+            <!-- FORMULARIO -->
+            <form method="POST">
+                {{ form.hidden_tag() }}
+
+                <!-- MONTO -->
+                <div class="mb-3">
+                    {{ form.monto.label(class="form-label formulario-label") }}
+                    {{ form.monto(class="form-control formulario-control") }}
+                    {% for error in form.monto.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- FECHA -->
+                <div class="mb-3">
+                    {{ form.fecha.label(class="form-label formulario-label") }}
+                    {{ form.fecha(
+                        class="form-control formulario-control",
+                        max=date.today().isoformat()
+                    ) }}
+                    {% for error in form.fecha.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- DESCRIPCIÓN -->
+                <div class="mb-3">
+                    {{ form.descripcion.label(class="form-label formulario-label") }}
+                    {{ form.descripcion(class="form-control formulario-control") }}
+                    {% for error in form.descripcion.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- CATEGORÍA -->
+                <div class="mb-4">
+                    {{ form.categoria_id.label(class="form-label formulario-label") }}
+                    {{ form.categoria_id(class="form-select formulario-control") }}
+                    {% for error in form.categoria_id.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- INGRESO RECURRENTE -->
+                <div class="form-check mb-3">
+                    {{ form.repetir(class="form-check-input", id="repetirIngreso") }}
+                    <label class="form-check-label formulario-label" for="repetirIngreso">
+                        Repetir ingreso
+                    </label>
+                </div>
+
+                <!-- CANTIDAD DE MESES -->
+                <div class="mb-3" id="cantidadMesesIngreso" style="display: none;">
+                    {{ form.cantidad_meses.label(class="form-label formulario-label") }}
+                    {{ form.cantidad_meses(class="form-control formulario-control") }}
+                </div>
+
+                <!-- BOTONES -->
+                <div class="d-grid gap-2">
+                    {{ form.submit(class="btn btn-accion btn-ingreso") }}
+                    <a href="{{ url_for('dashboard.inicio') }}"
+                       class="btn btn-accion btn-azul">
+                        <i class="bi bi-house"></i>
+                        Dashboard
+                    </a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const repetirIngreso = document.getElementById("repetirIngreso");
+    const cantidadMesesIngreso = document.getElementById("cantidadMesesIngreso");
+
+    repetirIngreso.addEventListener("change", function () {
+        cantidadMesesIngreso.style.display = this.checked ? "block" : "none";
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,465 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard - GFP{% endblock %}
+
+{% block body_class %}tema-general{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <!-- =================================
+         ENCABEZADO DEL DASHBOARD
+    ================================== -->
+
+    <header class="encabezado-dashboard d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+        <!-- LOGO Y SALUDO -->
+
+        <div class="identidad-dashboard d-flex align-items-center gap-3">
+
+            <img
+                src="{{ url_for('static', filename='img/logo_gfp.png') }}"
+                alt="GFP - Gestión Financiera Personal"
+                class="logo-gfp"
+            >
+
+            <div class="saludo-dashboard">
+
+                <h1 class="titulo-principal mb-1">
+                    ¡Hola, {{ current_user.nombre }}!
+                </h1>
+
+                <p class="text-muted mb-0">
+                    Tu espacio de organización financiera
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- BOTONES DE ACCIONES -->
+
+        <div class="acciones-dashboard d-flex gap-2 flex-wrap align-items-center">
+
+            <a href="{{ url_for('gastos.nuevo') }}"
+               class="btn btn-accion btn-gasto">
+
+                <i class="bi bi-plus-circle-dotted"></i>
+                Nuevo gasto
+
+            </a>
+
+            <a href="{{ url_for('ingresos.nuevo') }}"
+               class="btn btn-accion btn-ingreso">
+
+                <i class="bi bi-plus-circle-dotted"></i>
+                Nuevo ingreso
+
+            </a>
+
+            <a href="{{ url_for('resumen.mostrar', mes=hasta.month, año=hasta.year) }}"
+               class="btn btn-accion btn-azul">
+
+                <i class="bi bi-bar-chart-line"></i>
+                Ver resumen
+
+            </a>
+
+            <a href="{{ url_for('categorias.listar') }}"
+               class="btn btn-accion btn-azul">
+
+                <i class="bi bi-tags"></i>
+                Mis categorías
+
+            </a>
+
+            <!-- CERRAR SESIÓN -->
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button
+                    type="submit"
+                    class="btn btn-accion btn-gasto"
+                >
+
+                    <i class="bi bi-box-arrow-right"></i>
+                    Cerrar sesión
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <!-- TÍTULO PRINCIPAL -->
+
+    <h2 class="mb-3 titulo-principal">
+        Situación financiera
+    </h2>
+
+
+    <!-- =================================
+         SELECTOR DE PERÍODO
+    ================================== -->
+
+    <div class="card tarjeta-financiera shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h2 class="h5 mb-3 titulo-principal">
+                Consultar período
+            </h2>
+
+            <!-- OPCIONES DE PERÍODO -->
+
+            <div class="d-flex gap-2 flex-wrap mb-3">
+
+                <a href="{{ url_for('dashboard.inicio', periodo='mes_actual') }}"
+                   class="btn btn-periodo {{ 'activo' if periodo == 'mes_actual' else '' }}">
+
+                    Mes actual
+
+                </a>
+
+                <a href="{{ url_for('dashboard.inicio', periodo='ultimos15') }}"
+                   class="btn btn-periodo {{ 'activo' if periodo == 'ultimos15' else '' }}">
+
+                    Últimos 15 días
+
+                </a>
+
+                <a href="{{ url_for('dashboard.inicio', periodo='mes_anterior') }}"
+                   class="btn btn-periodo {{ 'activo' if periodo == 'mes_anterior' else '' }}">
+
+                    Mes anterior
+
+                </a>
+
+                <button
+                    type="button"
+                    class="btn btn-periodo {{ 'activo' if periodo == 'personalizado' else '' }}"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#formularioPersonalizado"
+                >
+
+                    Personalizado
+
+                </button>
+
+            </div>
+
+
+            <!-- FORMULARIO PERSONALIZADO -->
+
+            <div
+                class="collapse {{ 'show' if periodo == 'personalizado' else '' }}"
+                id="formularioPersonalizado"
+            >
+
+                <form
+                    method="GET"
+                    action="{{ url_for('dashboard.inicio') }}"
+                    class="row g-3"
+                >
+
+                    <input
+                        type="hidden"
+                        name="periodo"
+                        value="personalizado"
+                    >
+
+                    <div class="col-md-4">
+
+                        <label for="desde" class="form-label">
+                            Desde
+                        </label>
+
+                        <input
+                            type="date"
+                            id="desde"
+                            name="desde"
+                            class="form-control campo-financiero"
+                            value="{{ desde.isoformat() }}"
+                            max="{{ date.today().isoformat() }}"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label for="hasta" class="form-label">
+                            Hasta
+                        </label>
+
+                        <input
+                            type="date"
+                            id="hasta"
+                            name="hasta"
+                            class="form-control campo-financiero"
+                            value="{{ hasta.isoformat() }}"
+                            max="{{ date.today().isoformat() }}"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="col-md-4 d-flex align-items-end">
+
+                        <button type="submit" class="btn btn-accion btn-azul">
+                            Aplicar período
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+
+            <!-- MENSAJE DE ERROR -->
+
+            {% if error_periodo %}
+
+                <div class="alert alert-warning mt-3 mb-0">
+                    {{ error_periodo }}
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- =================================
+         PERÍODO SELECCIONADO
+    ================================== -->
+
+    <p class="text-muted">
+
+        {{ nombre_periodo }}:
+        {{ desde.strftime("%d/%m/%Y") }} al
+        {{ hasta.strftime("%d/%m/%Y") }}
+
+    </p>
+
+
+    <!-- =================================
+         TARJETAS FINANCIERAS
+    ================================== -->
+
+    <div class="row mb-5">
+
+        <!-- INGRESOS -->
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card tarjeta-financiera shadow-sm border-0 border-start border-success border-4 h-100">
+
+                <div class="card-body">
+
+                    <h5 class="card-title titulo-tarjeta">
+                        Total de ingresos
+                    </h5>
+
+                    <p class="fs-3 mb-0 text-success">
+                        $ {{ total_ingresos|argentino }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- GASTOS -->
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card tarjeta-financiera shadow-sm border-0 border-start border-danger border-4 h-100">
+
+                <div class="card-body">
+
+                    <h5 class="card-title titulo-tarjeta">
+                        Total de gastos
+                    </h5>
+
+                    <p class="fs-3 mb-0 text-danger">
+                        $ {{ total_gastos|argentino }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- BALANCE -->
+
+        <div class="col-md-4 mb-3">
+
+            <div class="card tarjeta-financiera tarjeta-balance shadow-sm border-0 border-start border-4 h-100">
+
+                <div class="card-body">
+
+                    <h5 class="card-title titulo-tarjeta">
+                        Balance
+                    </h5>
+
+                    <p class="fs-3 mb-0 titulo-principal">
+                        $ {{ balance|argentino }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ======================================
+     MODAL DE BIENVENIDA PARA NUEVOS USUARIOS
+====================================== -->
+
+{% if not tiene_categorias %}
+
+<div
+    class="modal fade"
+    id="modalBienvenida"
+    tabindex="-1"
+    aria-labelledby="tituloBienvenida"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <!-- ENCABEZADO -->
+
+            <div class="modal-header border-0">
+
+                <h5 class="modal-title titulo-principal" id="tituloBienvenida">
+
+                    <i class="bi bi-info-circle me-2"></i>
+                    ¡Comencemos con gestionFinanciera!
+
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"
+                >
+                </button>
+
+            </div>
+
+
+            <!-- CUERPO -->
+
+            <div class="modal-body text-center">
+
+                <i class="bi bi-tags fs-1 text-primary mb-3"></i>
+
+                <p>
+                    Antes de comenzar a registrar tus movimientos,
+                    necesitás crear tus categorías de ingresos y gastos.
+                </p>
+
+                <p class="text-muted mb-0">
+                    Esto te permitirá clasificar tus movimientos
+                    y obtener información más detallada sobre tus finanzas.
+                </p>
+
+            </div>
+
+
+            <!-- PIE -->
+
+            <div class="modal-footer border-0 justify-content-center">
+
+                <a
+                    href="{{ url_for('categorias.listar') }}"
+                    class="btn btn-accion btn-azul"
+                >
+
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Crear mis categorías
+
+                </a>
+
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-bs-dismiss="modal"
+                >
+
+                    Más tarde
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+
+<!-- =================================
+     JAVASCRIPT DEL DASHBOARD
+================================= -->
+
+{% block extra_js %}
+
+{% if not tiene_categorias %}
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const modalElemento = document.getElementById("modalBienvenida");
+
+        if (modalElemento) {
+
+            const modal = new bootstrap.Modal(modalElemento, {
+                backdrop: true,
+                keyboard: true
+            });
+
+            modal.show();
+
+        }
+
+    });
+
+</script>
+
+{% endif %}
+
+{% endblock %}

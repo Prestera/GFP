@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Detalle financiero - GFP{% endblock %}
+
+{% block body_class %}tema-resumen{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- ENCABEZADO -->
+    <header class="mb-4">
+        <h1 class="titulo-principal">
+            <i class="bi bi-journal-text"></i>
+            Detalle financiero
+        </h1>
+        <p class="text-muted mb-0">
+            Consultá y administrá tus ingresos y gastos.
+        </p>
+    </header>
+
+    <!-- INGRESOS -->
+    <section class="card tarjeta-detalle shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h4 titulo-seccion mb-3">
+                <i class="bi bi-arrow-down-left-circle text-success"></i>
+                Ingresos de {{ mes }}/{{ año }}
+            </h2>
+
+            {% if ingresos %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered tabla-financiera">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Descripción</th>
+                                <th>Categoría</th>
+                                <th>Monto</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ingreso in ingresos %}
+                                <tr>
+                                    <td>{{ ingreso.fecha.strftime('%d/%m/%Y') }}</td>
+                                    <td>{{ ingreso.descripcion }}</td>
+                                    <td>{{ ingreso.categoria.nombre }}</td>
+                                    <td class="monto-ingreso">$ {{ ingreso.monto|argentino }}</td>
+                                    <td class="text-nowrap">
+                                        <a href="{{ url_for('ingresos.editar', id_ingreso=ingreso.id_ingreso, mes=mes, año=año) }}"
+                                           class="btn btn-editar btn-sm">
+                                            <i class="bi bi-pencil-square"></i>
+                                            Editar
+                                        </a>
+                                        <button type="button"
+                                                class="btn btn-eliminar btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalEliminarIngreso{{ ingreso.id_ingreso }}">
+                                            <i class="bi bi-trash"></i>
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- MODALES DE ELIMINACIÓN DE INGRESOS -->
+                {% for ingreso in ingresos %}
+                    <div class="modal fade"
+                         id="modalEliminarIngreso{{ ingreso.id_ingreso }}"
+                         tabindex="-1"
+                         aria-labelledby="tituloIngreso{{ ingreso.id_ingreso }}"
+                         aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content modal-financiero">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="tituloIngreso{{ ingreso.id_ingreso }}">
+                                        <i class="bi bi-trash text-danger"></i>
+                                        ¿Eliminar este ingreso?
+                                    </h5>
+                                    <button type="button"
+                                            class="btn-close"
+                                            data-bs-dismiss="modal"
+                                            aria-label="Cerrar">
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="text-muted">
+                                        Esta acción no se puede deshacer.
+                                    </p>
+                                    <div class="detalle-eliminacion">
+                                        <p><strong>Descripción:</strong> {{ ingreso.descripcion }}</p>
+                                        <p><strong>Categoría:</strong> {{ ingreso.categoria.nombre }}</p>
+                                        <p><strong>Fecha:</strong> {{ ingreso.fecha.strftime('%d/%m/%Y') }}</p>
+                                        <p class="mb-0">
+                                            <strong>Monto:</strong>
+                                            <span class="monto-ingreso">$ {{ ingreso.monto|argentino }}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button"
+                                            class="btn btn-accion btn-azul"
+                                            data-bs-dismiss="modal">
+                                        Cancelar
+                                    </button>
+                                    <form method="POST"
+                                          action="{{ url_for('ingresos.eliminar', id_ingreso=ingreso.id_ingreso, mes=mes, año=año) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-accion btn-gasto">
+                                            <i class="bi bi-trash"></i>
+                                            Eliminar ingreso
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    No hay ingresos registrados en este período.
+                </p>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- GASTOS -->
+    <section class="card tarjeta-detalle shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h4 titulo-seccion mb-3">
+                <i class="bi bi-arrow-up-right-circle text-danger"></i>
+                Gastos de {{ mes }}/{{ año }}
+            </h2>
+
+            {% if gastos %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered tabla-financiera">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Descripción</th>
+                                <th>Categoría</th>
+                                <th>Monto</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for gasto in gastos %}
+                                <tr>
+                                    <td>{{ gasto.fecha.strftime('%d/%m/%Y') }}</td>
+                                    <td>{{ gasto.descripcion }}</td>
+                                    <td>{{ gasto.categoria.nombre }}</td>
+                                    <td class="monto-gasto">$ {{ gasto.monto|argentino }}</td>
+                                    <td class="text-nowrap">
+                                        <a href="{{ url_for('gastos.editar', id_gasto=gasto.id_gasto, mes=mes, año=año) }}"
+                                           class="btn btn-editar btn-sm">
+                                            <i class="bi bi-pencil-square"></i>
+                                            Editar
+                                        </a>
+                                        <button type="button"
+                                                class="btn btn-eliminar btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalEliminarGasto{{ gasto.id_gasto }}">
+                                            <i class="bi bi-trash"></i>
+                                            Eliminar
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- MODALES DE ELIMINACIÓN DE GASTOS -->
+                {% for gasto in gastos %}
+                    <div class="modal fade"
+                         id="modalEliminarGasto{{ gasto.id_gasto }}"
+                         tabindex="-1"
+                         aria-labelledby="tituloGasto{{ gasto.id_gasto }}"
+                         aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content modal-financiero">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="tituloGasto{{ gasto.id_gasto }}">
+                                        <i class="bi bi-trash text-danger"></i>
+                                        ¿Eliminar este gasto?
+                                    </h5>
+                                    <button type="button"
+                                            class="btn-close"
+                                            data-bs-dismiss="modal"
+                                            aria-label="Cerrar">
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="text-muted">
+                                        Esta acción no se puede deshacer.
+                                    </p>
+                                    <div class="detalle-eliminacion">
+                                        <p><strong>Descripción:</strong> {{ gasto.descripcion }}</p>
+                                        <p><strong>Categoría:</strong> {{ gasto.categoria.nombre }}</p>
+                                        <p><strong>Fecha:</strong> {{ gasto.fecha.strftime('%d/%m/%Y') }}</p>
+                                        <p class="mb-0">
+                                            <strong>Monto:</strong>
+                                            <span class="monto-gasto">$ {{ gasto.monto|argentino }}</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button"
+                                            class="btn btn-accion btn-azul"
+                                            data-bs-dismiss="modal">
+                                        Cancelar
+                                    </button>
+                                    <form method="POST"
+                                          action="{{ url_for('gastos.eliminar', id_gasto=gasto.id_gasto, mes=mes, año=año) }}">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-accion btn-gasto">
+                                            <i class="bi bi-trash"></i>
+                                            Eliminar gasto
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    No hay gastos registrados en este período.
+                </p>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- NAVEGACIÓN -->
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('dashboard.inicio') }}" class="btn btn-accion btn-azul">
+            <i class="bi bi-house"></i>
+            Volver al dashboard
+        </a>
+        <a href="{{ url_for('resumen.mostrar', mes=mes, año=año) }}" class="btn btn-accion btn-azul">
+            <i class="bi bi-bar-chart-line"></i>
+            Volver al resumen
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
